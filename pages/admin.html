@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca Virtual — Panel Admin</title>
+  <link rel="stylesheet" href="../css/admin.css" />
+</head>
+<body>
+
+  <!-- ══ SIDEBAR ══ -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">📚</div>
+      Biblioteca Virtual
+    </div>
+
+    <div class="sidebar-section">Gestión</div>
+    <button class="nav-item active" onclick="showSection('books')">
+      <span class="nav-icon">📖</span> Libros
+    </button>
+    <button class="nav-item" onclick="showSection('categories')">
+      <span class="nav-icon">🏷️</span> Categorías
+    </button>
+    <button class="nav-item" id="nav-users" style="display:none" onclick="showSection('users')">
+      <span class="nav-icon">👥</span> Usuarios
+    </button>
+
+    <div class="sidebar-footer">
+      <div class="user-chip">
+        <div class="user-avatar" id="user-avatar">?</div>
+        <div class="user-info">
+          <div class="user-name" id="user-name">Cargando...</div>
+          <div class="user-role" id="user-role">—</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()">🚪 Cerrar sesión</button>
+    </div>
+  </aside>
+
+  <!-- ══ MAIN ══ -->
+  <div class="main">
+
+    <!-- Topbar -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Libros</div>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="btn-add" onclick="openAddModal()">
+          ＋ Agregar
+        </button>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ── SECCIÓN LIBROS ── -->
+      <section class="section active" id="section-books">
+        <div class="stats-grid" id="books-stats">
+          <div class="stat-card">
+            <div class="stat-label">Total libros</div>
+            <div class="stat-value accent" id="stat-total-books">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">En stock</div>
+            <div class="stat-value success" id="stat-instock">—</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Sin stock</div>
+            <div class="stat-value warning" id="stat-nostock">—</div>
+          </div>
+        </div>
+
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-header-title">Lista de libros</span>
+            <input class="search-input" type="text" placeholder="🔍 Buscar libro..." id="search-books" oninput="filterBooks()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Título</th>
+                  <th>Autor</th>
+                  <th>Año</th>
+                  <th>Precio</th>
+                  <th>Stock</th>
+                  <th>Categoría</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="books-tbody">
+                <tr class="empty-row"><td colspan="7">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN CATEGORÍAS ── -->
+      <section class="section" id="section-categories">
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-header-title">Categorías</span>
+            <input class="search-input" type="text" placeholder="🔍 Buscar categoría..." id="search-categories" oninput="filterCategories()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Nombre</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="categories-tbody">
+                <tr class="empty-row"><td colspan="3">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- ── SECCIÓN USUARIOS (solo superadmin) ── -->
+      <section class="section" id="section-users">
+        <div class="table-card">
+          <div class="table-header">
+            <span class="table-header-title">Usuarios</span>
+            <input class="search-input" type="text" placeholder="🔍 Buscar usuario..." id="search-users" oninput="filterUsers()" />
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Nombre</th>
+                  <th>Email</th>
+                  <th>Rol</th>
+                  <th>Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="users-tbody">
+                <tr class="empty-row"><td colspan="4">Cargando...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- ══ MODAL LIBROS ══ -->
+  <div class="modal-overlay" id="modal-book">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-book-title">Agregar libro</span>
+        <button class="modal-close" onclick="closeModal('modal-book')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="book-id" />
+        <div class="field">
+          <label>Título</label>
+          <input type="text" id="book-title" placeholder="Ej: Cien años de soledad" />
+        </div>
+        <div class="field">
+          <label>Autor</label>
+          <input type="text" id="book-author" placeholder="Ej: Gabriel García Márquez" />
+        </div>
+        <div class="fields-row">
+          <div class="field">
+            <label>Año de publicación</label>
+            <input type="number" id="book-year" placeholder="Ej: 1967" />
+          </div>
+          <div class="field">
+            <label>Precio</label>
+            <input type="number" id="book-price" placeholder="Ej: 15.99" step="0.01" />
+          </div>
+        </div>
+        <div class="fields-row">
+          <div class="field">
+            <label>Cantidad en stock</label>
+            <input type="number" id="book-quantity" placeholder="Ej: 10" />
+          </div>
+          <div class="field">
+            <label>Categoría</label>
+            <select id="book-category">
+              <option value="">Seleccionar...</option>
+            </select>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-book')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveBook()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL CATEGORÍAS ══ -->
+  <div class="modal-overlay" id="modal-category">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title" id="modal-cat-title">Agregar categoría</span>
+        <button class="modal-close" onclick="closeModal('modal-category')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="cat-id" />
+        <div class="field">
+          <label>Nombre de la categoría</label>
+          <input type="text" id="cat-name" placeholder="Ej: Ciencia ficción" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-category')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveCategory()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ MODAL USUARIOS ══ -->
+  <div class="modal-overlay" id="modal-user">
+    <div class="modal">
+      <div class="modal-header">
+        <span class="modal-title">Editar usuario</span>
+        <button class="modal-close" onclick="closeModal('modal-user')">✕</button>
+      </div>
+      <div class="modal-body">
+        <input type="hidden" id="user-id-field" />
+        <div class="field">
+          <label>Nombre</label>
+          <input type="text" id="user-name-field" placeholder="Nombre completo" />
+        </div>
+        <div class="field">
+          <label>Email</label>
+          <input type="email" id="user-email-field" placeholder="email@ejemplo.com" />
+        </div>
+        <div class="field">
+          <label>Nueva contraseña <span style="color:var(--text-muted);font-weight:400">(dejar vacío para no cambiar)</span></label>
+          <input type="password" id="user-password-field" placeholder="••••••••" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn" onclick="closeModal('modal-user')">Cancelar</button>
+        <button class="btn btn-primary" onclick="saveUser()">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ CONFIRM DELETE ══ -->
+  <div class="confirm-overlay" id="confirm-overlay">
+    <div class="confirm-box">
+      <div class="confirm-icon">🗑️</div>
+      <div class="confirm-title">¿Eliminar este registro?</div>
+      <div class="confirm-desc">Esta acción no se puede deshacer.</div>
+      <div class="confirm-actions">
+        <button class="btn" onclick="closeConfirm()">Cancelar</button>
+        <button class="btn btn-danger" id="confirm-ok">Eliminar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══ TOAST ══ -->
+  <div class="toast" id="toast">
+    <span id="toast-icon"></span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <script src="../js/admin.js"></script>
+</body>
+</html>

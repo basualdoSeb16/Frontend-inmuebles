@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Biblioteca Virtual — Iniciar sesión</title>
+  <link rel="stylesheet" href="../css/auth.css" />
+</head>
+<body>
+
+  <!-- Panel izquierdo -->
+  <aside class="hero">
+    <div class="logo">
+      <div class="logo-icon">📚</div>
+      Biblioteca Virtual
+    </div>
+
+    <div class="hero-content">
+      <p class="hero-eyebrow">Tu biblioteca digital</p>
+      <h1 class="hero-title">El arte de<br><span>perderse</span> en las páginas</h1>
+      <p class="hero-desc">
+        Explora novelas, ficción y literatura de todo el mundo.
+        Accede a tu catálogo personal desde cualquier dispositivo.
+      </p>
+    </div>
+
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">+2400</div>
+        <div class="stat-label">Libros disponibles</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">38</div>
+        <div class="stat-label">Categorías</div>
+      </div>
+      <div class="stat-divider"></div>
+      <div class="stat-item">
+        <div class="stat-num">100%</div>
+        <div class="stat-label">Accesible</div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Panel derecho -->
+  <main class="auth-panel">
+    <h2 class="form-title">Bienvenido de vuelta</h2>
+    <p class="form-subtitle">Ingresa tus datos para continuar</p>
+
+    <div class="alert error" id="login-error">
+      <span>⚠</span>
+      <span id="login-error-msg"></span>
+    </div>
+    <div class="alert success" id="login-success">
+      <span>✓</span>
+      <span>Sesión iniciada. Redirigiendo...</span>
+    </div>
+
+    <div class="field">
+      <label for="login-email">Correo electrónico</label>
+      <div class="input-wrap">
+        <span class="icon">✉</span>
+        <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email" />
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="login-password">Contraseña</label>
+      <div class="input-wrap">
+        <span class="icon">🔒</span>
+        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
+        <button class="toggle-pass" type="button" id="toggle-pass" aria-label="Ver contraseña">👁</button>
+      </div>
+    </div>
+
+    <button class="btn-submit" id="btn-login">
+      <div class="spinner" id="login-spinner"></div>
+      <span id="login-btn-text">Iniciar sesión</span>
+    </button>
+
+    <div class="divider"><span>o</span></div>
+    <p class="switch-link">¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
+  </main>
+
+  <script src="../js/login.js"></script>
+</body>
+</html>
