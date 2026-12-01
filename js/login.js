@@ -1,93 +1,256 @@
-const API = 'http://localhost:3000';
 
-/* ── Helpers UI ── */
+const API = "http://localhost:3000";
+
+/* =====================================================
+   MENSAJES DE ALERTA
+===================================================== */
+
 function showAlert(id, type, message) {
   const el = document.getElementById(id);
-  document.querySelectorAll('.alert').forEach(a => a.classList.remove('show'));
-  if (message) document.getElementById(id + '-msg').textContent = message;
+
+  if (!el) return;
+
+  document.querySelectorAll(".alert").forEach((alert) => {
+    alert.classList.remove("show");
+  });
+
+  const messageElement = document.getElementById(`${id}-msg`);
+
+  if (message && messageElement) {
+    messageElement.textContent = message;
+  }
+
   el.className = `alert ${type} show`;
 }
 
+/* =====================================================
+   ESTADO DE CARGA
+===================================================== */
+
 function setLoading(loading) {
-  const btn     = document.getElementById('btn-login');
-  const spinner = document.getElementById('login-spinner');
-  const text    = document.getElementById('login-btn-text');
-  btn.disabled         = loading;
-  spinner.style.display = loading ? 'block' : 'none';
-  text.style.opacity   = loading ? '0.6' : '1';
+  const btn = document.getElementById("btn-login");
+  const spinner = document.getElementById("login-spinner");
+  const text = document.getElementById("login-btn-text");
+
+  if (btn) btn.disabled = loading;
+
+  if (spinner) {
+    spinner.style.display = loading ? "block" : "none";
+  }
+
+  if (text) {
+    text.style.opacity = loading ? "0.6" : "1";
+    text.textContent = loading ? "Ingresando..." : "Iniciar sesión";
+  }
 }
 
-/* ── Toggle contraseña ── */
-document.getElementById('toggle-pass').addEventListener('click', function () {
-  const input = document.getElementById('login-password');
-  const show  = input.type === 'password';
-  input.type   = show ? 'text' : 'password';
-  this.textContent = show ? '🙈' : '👁';
-});
+/* =====================================================
+   MOSTRAR U OCULTAR CONTRASEÑA
+===================================================== */
 
-/* ── Login ── */
-async function handleLogin() {
-  const email    = document.getElementById('login-email').value.trim();
-  const password = document.getElementById('login-password').value;
+const togglePass = document.getElementById("toggle-pass");
 
-  if (!email || !password) {
-    showAlert('login-error', 'error', 'Completa todos los campos.');
+if (togglePass) {
+  togglePass.addEventListener("click", function () {
+    const input = document.getElementById("login-password");
+
+    if (!input) return;
+
+    const mostrar = input.type === "password";
+
+    input.type = mostrar ? "text" : "password";
+    this.textContent = mostrar ? "🙈" : "👁";
+  });
+}
+
+/* =====================================================
+   NORMALIZAR ROLES
+===================================================== */
+
+function obtenerRoles(usuario) {
+  if (Array.isArray(usuario.roles)) {
+    return usuario.roles.map((rol) =>
+      String(rol).normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .toUpperCase()
+        .trim()
+    );
+  }
+
+  if (usuario.role) {
+    return [String(usuario.role).toUpperCase().trim()];
+  }
+
+  return [];
+}
+
+/* =====================================================
+   REDIRECCIÓN SEGÚN ROL
+===================================================== */
+
+function redirigirSegunRol(usuario) {
+  const roles = obtenerRoles(usuario);
+
+  // EMPLEADO
+  if (roles.includes("EMPLEADO")) {
+    window.location.href = "empleado.html";
     return;
+  }
+
+  // GERENTE
+  if (roles.includes("GERENTE")) {
+    window.location.href = "gerente.html";
+    return;
+  }
+
+  // ADMINISTRADOR / SUPERADMIN
+  if (
+    roles.includes("SUPERADMIN") ||
+    roles.includes("ADMINISTRADOR")
+  ) {
+    window.location.href = "admin.html";
+    return;
+  }
+
+  // Si no tiene un rol reconocido
+  showAlert(
+    "login-error",
+    "error",
+    "El usuario no tiene un rol reconocido."
+  );
+}
+
+/* =====================================================
+   INICIAR SESIÓN
+===================================================== */
+
+async function handleLogin() {
+  const identificador = document
+    .getElementById("login-email")
+    .value.trim();
+
+  const password = document
+    .getElementById("login-password")
+    .value;
+
+  if (!identificador || !password) {
+    showAlert(
+      "login-error",
+      "error",
+      "Completá todos los campos."
+    );
+    return;
+  }
+
+  const datosLogin = { password };
+
+  if (identificador.includes("@")) {
+    datosLogin.email = identificador;
+  } else {
+    datosLogin.nombre_usuario = identificador;
   }
 
   setLoading(true);
 
   try {
-    const res  = await fetch(`${API}/api/auth/login`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email, password }),
+    const res = await fetch(`${API}/api/auth/login`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify(datosLogin)
     });
 
     const data = await res.json();
 
-    if (!res.ok) throw new Error(data.message || 'Credenciales incorrectas');
+    if (!res.ok) {
+      throw new Error(
+        data.message ||
+        data.mensaje ||
+        "No se pudo iniciar sesión."
+      );
+    }
 
-    /* Guardar token y usuario */
-    localStorage.setItem('token', data.token);
-    localStorage.setItem('user', JSON.stringify(data.user ?? data));
+    if (!data.token || !data.usuario) {
+      throw new Error(
+        "La respuesta del servidor no tiene el formato esperado."
+      );
+    }
 
-    showAlert('login-success', 'success');
+    const roles = obtenerRoles(data.usuario);
 
-    /* Redirigir según rol */
+    if (
+      !roles.includes("EMPLEADO") &&
+      !roles.includes("SUPERADMIN") &&
+      !roles.includes("ADMINISTRADOR") &&
+      !roles.includes("GERENTE")
+    ) {
+      throw new Error("El usuario no tiene un rol reconocido.");
+    }
+
+    // Guardar sesión.
+    localStorage.setItem("token", data.token);
+    localStorage.setItem("user", JSON.stringify(data.usuario));
+
+    showAlert(
+      "login-success",
+      "success",
+      "Inicio de sesión correcto. Redirigiendo..."
+    );
+
+    // Redirigir según el rol.
     setTimeout(() => {
-      const user = JSON.parse(localStorage.getItem('user'));
-      const role = (user?.role ?? user?.roles ?? '').toUpperCase();
-      if (role === 'ADMIN' || role === 'SUPERADMIN') {
-        window.location.href = 'admin.html';
-      } else {
-        window.location.href = '../index.html';
-      }
-    }, 1000);
+      redirigirSegunRol(data.usuario);
+    }, 800);
 
-  } catch (err) {
-    showAlert('login-error', 'error', err.message);
+  } catch (error) {
+    showAlert("login-error", "error", error.message);
+
   } finally {
     setLoading(false);
   }
 }
 
-/* ── Eventos ── */
-document.getElementById('btn-login').addEventListener('click', handleLogin);
+/* =====================================================
+   EVENTOS
+===================================================== */
 
-document.addEventListener('keydown', e => {
-  if (e.key === 'Enter') handleLogin();
+const loginButton = document.getElementById("btn-login");
+
+if (loginButton) {
+  loginButton.addEventListener("click", handleLogin);
+}
+
+document.addEventListener("keydown", (event) => {
+  if (
+    event.key === "Enter" &&
+    document.getElementById("login-email") &&
+    document.getElementById("login-password")
+  ) {
+    handleLogin();
+  }
 });
 
-/* ── Si ya hay sesión activa, redirigir ── */
+/* =====================================================
+   COMPROBAR SESIÓN EXISTENTE
+===================================================== */
+
 (function checkSession() {
-  const token = localStorage.getItem('token');
-  if (!token) return;
-  const user = JSON.parse(localStorage.getItem('user') || '{}');
-  const role = (user?.role ?? user?.roles ?? '').toUpperCase();
-  if (role === 'ADMIN' || role === 'SUPERADMIN') {
-    window.location.href = 'admin.html';
-  } else {
-    window.location.href = '../index.html';
+  const token = localStorage.getItem("token");
+  const usuarioGuardado = localStorage.getItem("user");
+
+  if (!token || !usuarioGuardado) return;
+
+  try {
+    const usuario = JSON.parse(usuarioGuardado);
+
+    if (obtenerRoles(usuario).length > 0) {
+      redirigirSegunRol(usuario);
+    }
+
+  } catch (error) {
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
   }
 })();
+

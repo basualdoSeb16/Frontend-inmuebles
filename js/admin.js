@@ -1,474 +1,906 @@
-const API = 'http://localhost:3000';
 
-/* ══════════════════════════════════
+const API = "http://localhost:3000/api";
+
+/* =========================================================
+   CONFIGURACIÓN DE MÓDULOS
+========================================================= */
+
+const modules = {
+  inmuebles: {
+    title: "Inmuebles",
+    endpoint: "inmuebles",
+    fields: [
+      { name: "id_domicilio", label: "ID domicilio", type: "number", required: true },
+      { name: "id_propietario", label: "Propietario", type: "select", source: "propietarios", sourceLabel: "persona", required: true },
+      { name: "tipo_inmueble", label: "Tipo de inmueble", type: "select", options: ["CASA", "DEPARTAMENTO", "LOCAL", "OFICINA", "TERRENO", "OTRO"], required: true },
+      { name: "descripcion", label: "Descripción", type: "textarea" },
+      { name: "superficie", label: "Superficie", type: "number" },
+      { name: "cantidad_ambientes", label: "Ambientes", type: "number" },
+      { name: "cantidad_dormitorios", label: "Dormitorios", type: "number" },
+      { name: "cantidad_banios", label: "Baños", type: "number" },
+      { name: "precio", label: "Precio", type: "number", required: true },
+      { name: "moneda", label: "Moneda", type: "select", options: ["ARS", "USD"] },
+      { name: "fecha_ingreso", label: "Fecha de ingreso", type: "date", required: true }
+    ]
+  },
+
+  clientes: {
+    title: "Clientes",
+    endpoint: "clientes",
+    fields: [
+      { name: "tipo_persona", label: "Tipo de persona", type: "select", options: ["FISICA", "JURIDICA"], required: true },
+      { name: "tipo_documento", label: "Tipo de documento", type: "select", options: ["DNI", "CUIT", "CUIL", "PASAPORTE", "OTRO"], required: true },
+      { name: "nro_documento", label: "Número de documento", type: "text", required: true },
+      { name: "nombres", label: "Nombres", type: "text" },
+      { name: "apellidos", label: "Apellidos", type: "text" },
+      { name: "razon_social", label: "Razón social", type: "text" },
+      { name: "telefono", label: "Teléfono", type: "text" },
+      { name: "email", label: "Correo electrónico", type: "email" },
+      { name: "fecha_nacimiento", label: "Fecha de nacimiento", type: "date" }
+    ]
+  },
+
+  propietarios: {
+    title: "Propietarios",
+    endpoint: "propietarios",
+    fields: [
+      { name: "tipo_persona", label: "Tipo de persona", type: "select", options: ["FISICA", "JURIDICA"], required: true },
+      { name: "tipo_documento", label: "Tipo de documento", type: "select", options: ["DNI", "CUIT", "CUIL", "PASAPORTE", "OTRO"], required: true },
+      { name: "nro_documento", label: "Número de documento", type: "text", required: true },
+      { name: "nombres", label: "Nombres", type: "text" },
+      { name: "apellidos", label: "Apellidos", type: "text" },
+      { name: "razon_social", label: "Razón social", type: "text" },
+      { name: "telefono", label: "Teléfono", type: "text" },
+      { name: "email", label: "Correo electrónico", type: "email" },
+      { name: "observaciones", label: "Observaciones", type: "textarea" }
+    ]
+  },
+
+  domicilios: {
+    title: "Domicilios",
+    endpoint: "domicilios",
+    fields: [
+      { name: "id_persona", label: "ID persona", type: "number", required: true },
+      { name: "tipo_domicilio", label: "Tipo de domicilio", type: "select", options: ["PARTICULAR", "LEGAL", "COMERCIAL", "OTRO"] },
+      { name: "calle", label: "Calle", type: "text", required: true },
+      { name: "numero", label: "Número", type: "text" },
+      { name: "piso", label: "Piso", type: "text" },
+      { name: "departamento", label: "Departamento", type: "text" },
+      { name: "localidad", label: "Localidad", type: "text", required: true },
+      { name: "provincia", label: "Provincia", type: "text", required: true },
+      { name: "codigo_postal", label: "Código postal", type: "text" },
+      { name: "referencia", label: "Referencia", type: "textarea" }
+    ]
+  },
+
+  alquileres: {
+    title: "Alquileres",
+    endpoint: "alquileres",
+    fields: [
+      { name: "id_inmueble", label: "ID inmueble", type: "number", required: true },
+      { name: "id_cliente", label: "ID cliente", type: "number", required: true },
+      { name: "fecha_inicio", label: "Fecha de inicio", type: "date", required: true },
+      { name: "fecha_fin", label: "Fecha de finalización", type: "date" },
+      { name: "fecha_reserva", label: "Fecha de reserva", type: "date" },
+      { name: "monto_acordado", label: "Monto acordado", type: "number", required: true },
+      { name: "moneda", label: "Moneda", type: "select", options: ["ARS", "USD"] },
+      { name: "frecuencia_pago", label: "Frecuencia de pago", type: "select", options: ["MENSUAL", "QUINCENAL", "SEMANAL", "DIARIA"] },
+      { name: "estado_alquiler", label: "Estado", type: "select", options: ["PENDIENTE", "VIGENTE", "FINALIZADO", "CANCELADO"] },
+      { name: "observaciones", label: "Observaciones", type: "textarea" }
+    ]
+  },
+
+  pagos: {
+    title: "Pagos",
+    endpoint: "pagos",
+    fields: [
+      { name: "id_alquiler", label: "ID alquiler", type: "number", required: true },
+      { name: "monto_total", label: "Monto total", type: "number", required: true },
+      { name: "fecha_vencimiento", label: "Fecha de vencimiento", type: "date" },
+      { name: "observaciones", label: "Observaciones", type: "textarea" }
+    ]
+  }
+};
+
+modules.users = {
+  title: "Usuarios",
+  endpoint: "user",
+  readOnly: false,
+  fields: [
+    { name: "id_persona", label: "ID persona", type: "number", required: true },
+    { name: "nombre_usuario", label: "Nombre de usuario", type: "text", required: true },
+    { name: "password", label: "Contraseña", type: "password", required: true },
+    { name: "id_rol", label: "ID rol", type: "number", required: true }
+  ]
+};
+
+modules.roles = {
+  title: "Roles",
+  endpoint: "roles",
+  fields: [
+    { name: "nombre_rol", label: "Nombre del rol", type: "text", required: true },
+    { name: "descripcion", label: "Descripción", type: "textarea" }
+  ]
+};
+
+modules.permisos = {
+  title: "Permisos",
+  endpoint: "permisos",
+  fields: []
+};
+
+/* =========================================================
+   PERMISOS POR ROL
+========================================================= */
+
+const sectionsByRole = {
+  Superadmin: [
+    "inmuebles", "clientes", "propietarios", "domicilios",
+    "alquileres", "pagos", "users", "roles", "permisos"
+  ],
+  Gerente: [
+    "inmuebles", "clientes", "propietarios", "domicilios",
+    "alquileres", "pagos"
+  ],
+  Empleado: [
+    "inmuebles", "clientes", "alquileres", "pagos"
+  ]
+};
+
+const createByRole = {
+  Superadmin: [
+    "inmuebles", "clientes", "propietarios", "domicilios",
+    "alquileres", "pagos", "roles"
+  ],
+  Gerente: [
+    "inmuebles", "clientes", "propietarios", "domicilios",
+    "alquileres", "pagos"
+  ],
+  Empleado: ["clientes", "alquileres", "pagos"]
+};
+
+/* =========================================================
    ESTADO GLOBAL
-══════════════════════════════════ */
-let currentSection = 'books';
-let allBooks       = [];
-let allCategories  = [];
-let allUsers       = [];
-let currentUser    = null;
+========================================================= */
 
-/* ══════════════════════════════════
-   INIT
-══════════════════════════════════ */
-(function init() {
-  const token = localStorage.getItem('token');
-  if (!token) return (window.location.href = 'login.html');
+let currentSection = "inmuebles";
+let currentUser = null;
+let currentRole = "";
+let currentRecords = [];
+let editingId = null;
 
-  currentUser = JSON.parse(localStorage.getItem('user') || '{}');
-  const role  = (currentUser?.role ?? currentUser?.roles ?? '').toUpperCase();
+/* =========================================================
+   INICIO
+========================================================= */
 
-  /* Solo admin y superadmin pueden estar aquí */
-  if (role !== 'ADMIN' && role !== 'SUPERADMIN') {
-    return (window.location.href = '../index.html');
+document.addEventListener("DOMContentLoaded", async () => {
+  const token = localStorage.getItem("token");
+  const user = localStorage.getItem("user");
+
+  if (!token || !user) {
+    window.location.href = "login.html";
+    return;
   }
 
-  /* Mostrar datos del usuario en sidebar */
-  const initials = (currentUser.name || 'A').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
-  document.getElementById('user-avatar').textContent = initials;
-  document.getElementById('user-name').textContent   = currentUser.name  || 'Admin';
-  document.getElementById('user-role').textContent   = role;
+  try {
+    currentUser = JSON.parse(user);
+    currentRole = currentUser.roles?.[0] || currentUser.role || "";
 
-  /* Mostrar sección usuarios solo a superadmin */
-  if (role === 'SUPERADMIN') {
-    document.getElementById('nav-users').style.display = 'flex';
+    configureUserInterface();
+    configureNavigation();
+
+    await loadDashboard();
+    await showSection("inmuebles");
+  } catch (error) {
+    console.error("Error al iniciar el panel:", error);
+    showToast("No se pudo iniciar el panel", "error");
   }
+});
 
-  loadBooks();
-  loadCategories();
-  if (role === 'SUPERADMIN') loadUsers();
-})();
+/* =========================================================
+   PETICIONES A LA API
+========================================================= */
 
-/* ══════════════════════════════════
-   HELPERS
-══════════════════════════════════ */
 function getHeaders() {
   return {
-    'Content-Type': 'application/json',
-    'Authorization': `Bearer ${localStorage.getItem('token')}`,
+    "Content-Type": "application/json",
+    Authorization: `Bearer ${localStorage.getItem("token")}`
   };
 }
 
-function showToast(msg, type = 'success') {
-  const toast = document.getElementById('toast');
-  document.getElementById('toast-icon').textContent = type === 'success' ? '✓' : '⚠';
-  document.getElementById('toast-msg').textContent  = msg;
-  toast.className = `toast ${type} show`;
-  setTimeout(() => toast.classList.remove('show'), 3000);
+async function apiRequest(endpoint, options = {}) {
+  const response = await fetch(`${API}/${endpoint}`, {
+    ...options,
+    headers: {
+      ...getHeaders(),
+      ...(options.headers || {})
+    }
+  });
+
+  const text = await response.text();
+  let data = {};
+
+  try {
+    data = text ? JSON.parse(text) : {};
+  } catch {
+    data = { mensaje: text };
+  }
+
+  if (!response.ok) {
+    throw new Error(
+      data.mensaje || data.message || `Error HTTP ${response.status}`
+    );
+  }
+
+  return data;
 }
 
-function openModal(id)  { document.getElementById(id).classList.add('open'); }
-function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-
-let pendingDeleteFn = null;
-
-function confirmDelete(fn) {
-  pendingDeleteFn = fn;
-  document.getElementById('confirm-overlay').classList.add('open');
-  document.getElementById('confirm-ok').onclick = async () => {
-    closeConfirm();
-    await fn();
-  };
+function extractRecords(data) {
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data.data)) return data.data;
+  if (Array.isArray(data.registros)) return data.registros;
+  if (Array.isArray(data.resultado)) return data.resultado;
+  return [];
 }
 
-function closeConfirm() {
-  document.getElementById('confirm-overlay').classList.remove('open');
-  pendingDeleteFn = null;
+/* =========================================================
+   INTERFAZ DEL USUARIO
+========================================================= */
+
+function configureUserInterface() {
+  const userName = document.getElementById("user-name");
+
+  if (userName) {
+    userName.textContent =
+      `${currentUser.nombres || ""} ${currentUser.apellidos || ""}`.trim()
+      || currentUser.nombre_usuario
+      || "Usuario";
+  }
+
+  const userRole = document.getElementById("user-role");
+
+  if (userRole) {
+    userRole.textContent = currentRole;
+  }
 }
 
-function logout() {
-  localStorage.removeItem('token');
-  localStorage.removeItem('user');
-  window.location.href = 'login.html';
+function configureNavigation() {
+  document.querySelectorAll("[data-section]").forEach(button => {
+    const section = button.dataset.section;
+
+    if (!sectionsByRole[currentRole]?.includes(section)) {
+      button.style.display = "none";
+    }
+
+    button.addEventListener("click", () => showSection(section));
+  });
 }
 
-/* ══════════════════════════════════
-   NAVEGACIÓN DE SECCIONES
-══════════════════════════════════ */
-function showSection(name) {
+/* =========================================================
+   CAMBIAR DE SECCIÓN
+========================================================= */
+
+async function showSection(name) {
+  if (!modules[name]) return;
+
+  if (!sectionsByRole[currentRole]?.includes(name)) {
+    showToast("No tenés permiso para acceder a esta sección", "error");
+    return;
+  }
+
   currentSection = name;
+  editingId = null;
 
-  /* Secciones */
-  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
-  document.getElementById(`section-${name}`).classList.add('active');
+  document.querySelectorAll("[data-section]").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.section === name
+    );
+  });
 
-  /* Nav items */
-  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-  event.currentTarget.classList.add('active');
+  const title = document.getElementById("section-title");
 
-  /* Topbar */
-  const titles = { books: 'Libros', categories: 'Categorías', users: 'Usuarios' };
-  document.getElementById('topbar-title').textContent = titles[name];
+  if (title) {
+    title.textContent = modules[name].title;
+  }
 
-  /* Ocultar botón Agregar en usuarios (solo edición) */
-  document.getElementById('btn-add').style.display = name === 'users' ? 'none' : '';
+  const btnAdd = document.getElementById("btn-add");
+  const puedeCrear =
+    createByRole[currentRole]?.includes(name) &&
+    !modules[name].readOnly;
+
+  if (btnAdd) {
+    btnAdd.style.display = puedeCrear ? "" : "none";
+    btnAdd.textContent =
+      name === "permisos" ? "+ Asignar permiso" : "+ Agregar";
+  }
+
+  const tableHead = document.getElementById("records-thead");
+  const tableBody = document.getElementById("records-tbody");
+
+  if (tableHead) tableHead.innerHTML = "";
+  if (tableBody) tableBody.innerHTML = "";
+
+  await loadRecords();
 }
 
-function openAddModal() {
-  if (currentSection === 'books')      openBookModal();
-  if (currentSection === 'categories') openCategoryModal();
-}
+/* =========================================================
+   CARGAR REGISTROS
+========================================================= */
 
-/* ══════════════════════════════════
-   LIBROS
-══════════════════════════════════ */
-async function loadBooks() {
+async function loadRecords() {
   try {
-    const res  = await fetch(`${API}/api/books`, { headers: getHeaders() });
-    const data = await res.json();
-    allBooks = Array.isArray(data) ? data : (data.books ?? data.data ?? []);
-    renderBooks(allBooks);
-    updateBookStats();
-  } catch {
-    showToast('No se pudieron cargar los libros', 'error');
+    if (currentSection === "permisos") {
+      await loadPermissions();
+      return;
+    }
+
+    const data = await apiRequest(modules[currentSection].endpoint);
+    currentRecords = extractRecords(data);
+
+    renderRecords(currentRecords);
+  } catch (error) {
+    console.error("Error al cargar registros:", error);
+    showToast(error.message, "error");
   }
 }
 
-function updateBookStats() {
-  document.getElementById('stat-total-books').textContent = allBooks.length;
-  document.getElementById('stat-instock').textContent     = allBooks.filter(b => (b.quantity ?? b.stock ?? 0) > 0).length;
-  document.getElementById('stat-nostock').textContent     = allBooks.filter(b => (b.quantity ?? b.stock ?? 0) === 0).length;
-}
+/* =========================================================
+   MOSTRAR REGISTROS EN LA TABLA
+========================================================= */
 
-function renderBooks(books) {
-  const tbody = document.getElementById('books-tbody');
-  if (!books.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="7">No hay libros registrados</td></tr>`;
-    return;
-  }
+function renderRecords(records) {
+  const tableHead = document.getElementById("records-thead");
+  const tableBody = document.getElementById("records-tbody");
 
-  tbody.innerHTML = books.map(b => {
-    const stock    = b.quantity ?? b.stock ?? 0;
-    const catName  = b.category?.name ?? getCategoryName(b.categorId ?? b.categoryId) ?? '—';
-    const stockBadge = stock > 0
-      ? `<span class="badge badge-success">${stock}</span>`
-      : `<span class="badge badge-warning">Sin stock</span>`;
+  if (!tableHead || !tableBody) return;
 
-    return `
+  tableHead.innerHTML = "";
+  tableBody.innerHTML = "";
+
+  if (!records.length) {
+    tableBody.innerHTML = `
       <tr>
-        <td><strong>${esc(b.title)}</strong></td>
-        <td>${esc(b.author)}</td>
-        <td>${b.publishedYear ?? '—'}</td>
-        <td>$${Number(b.price ?? 0).toFixed(2)}</td>
-        <td>${stockBadge}</td>
-        <td><span class="badge badge-accent">${esc(catName)}</span></td>
-        <td>
-          <div class="actions-cell">
-            <button class="btn btn-sm" onclick="openBookModal(${b.id})">✏️ Editar</button>
-            <button class="btn btn-sm btn-danger" onclick="confirmDelete(() => deleteBook(${b.id}))">🗑</button>
-          </div>
-        </td>
-      </tr>`;
-  }).join('');
-}
-
-function filterBooks() {
-  const q = document.getElementById('search-books').value.toLowerCase();
-  renderBooks(allBooks.filter(b =>
-    b.title?.toLowerCase().includes(q) ||
-    b.author?.toLowerCase().includes(q)
-  ));
-}
-
-function openBookModal(id = null) {
-  document.getElementById('book-id').value       = id ?? '';
-  document.getElementById('book-title').value    = '';
-  document.getElementById('book-author').value   = '';
-  document.getElementById('book-year').value     = '';
-  document.getElementById('book-price').value    = '';
-  document.getElementById('book-quantity').value = '';
-  document.getElementById('book-category').value = '';
-  document.getElementById('modal-book-title').textContent = id ? 'Editar libro' : 'Agregar libro';
-
-  /* Cargar categorías en el select */
-  const select = document.getElementById('book-category');
-  select.innerHTML = '<option value="">Seleccionar...</option>' +
-    allCategories.map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join('');
-
-  if (id) {
-    const book = allBooks.find(b => b.id === id);
-    if (book) {
-      document.getElementById('book-title').value    = book.title    ?? '';
-      document.getElementById('book-author').value   = book.author   ?? '';
-      document.getElementById('book-year').value     = book.publishedYear ?? '';
-      document.getElementById('book-price').value    = book.price    ?? '';
-      document.getElementById('book-quantity').value = book.quantity ?? book.stock ?? '';
-
-      /* Normalizar el id de categoría: puede venir como categorId, categoryId
-         o dentro de la relación book.category.id */
-      const catId = book.categorId ?? book.categoryId ?? book.category?.id ?? '';
-      document.getElementById('book-category').value = String(catId);
-    }
-  }
-
-  openModal('modal-book');
-}
-
-async function saveBook() {
-  const id       = document.getElementById('book-id').value;
-  const title    = document.getElementById('book-title').value.trim();
-  const author   = document.getElementById('book-author').value.trim();
-  const year     = document.getElementById('book-year').value;
-  const price    = document.getElementById('book-price').value;
-  const quantity = document.getElementById('book-quantity').value;
-  const categorId = document.getElementById('book-category').value;
-
-  if (!title || !author || !year || !price || !quantity || !categorId) {
-    showToast('Completa todos los campos', 'error'); return;
-  }
-
-  const body = {
-    title, author,
-    publishedYear: Number(year),
-    price: Number(price),
-    quantity: Number(quantity),
-    categorId: Number(categorId),
-  };
-
-  try {
-    const url    = id ? `${API}/api/books/${id}` : `${API}/api/books`;
-    const method = id ? 'PATCH' : 'POST';
-    const res    = await fetch(url, { method, headers: getHeaders(), body: JSON.stringify(body) });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.message || 'Error al guardar');
-    }
-
-    closeModal('modal-book');
-    showToast(id ? 'Libro actualizado' : 'Libro creado');
-    loadBooks();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-async function deleteBook(id) {
-  try {
-    const res = await fetch(`${API}/api/books/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Error al eliminar');
-    showToast('Libro eliminado');
-    loadBooks();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-/* ══════════════════════════════════
-   CATEGORÍAS
-══════════════════════════════════ */
-async function loadCategories() {
-  try {
-    const res  = await fetch(`${API}/api/categories`, { headers: getHeaders() });
-    const data = await res.json();
-    allCategories = Array.isArray(data) ? data : (data.categories ?? data.data ?? []);
-    renderCategories(allCategories);
-  } catch {
-    showToast('No se pudieron cargar las categorías', 'error');
-  }
-}
-
-function getCategoryName(id) {
-  return allCategories.find(c => c.id === id)?.name ?? null;
-}
-
-function renderCategories(cats) {
-  const tbody = document.getElementById('categories-tbody');
-  if (!cats.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="3">No hay categorías registradas</td></tr>`;
-    return;
-  }
-  tbody.innerHTML = cats.map(c => `
-    <tr>
-      <td><span class="badge badge-accent">#${c.id}</span></td>
-      <td>${esc(c.name)}</td>
-      <td>
-        <div class="actions-cell">
-          <button class="btn btn-sm" onclick="openCategoryModal(${c.id})">✏️ Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="confirmDelete(() => deleteCategory(${c.id}))">🗑</button>
-        </div>
-      </td>
-    </tr>`).join('');
-}
-
-function filterCategories() {
-  const q = document.getElementById('search-categories').value.toLowerCase();
-  renderCategories(allCategories.filter(c => c.name?.toLowerCase().includes(q)));
-}
-
-function openCategoryModal(id = null) {
-  document.getElementById('cat-id').value   = id ?? '';
-  document.getElementById('cat-name').value = '';
-  document.getElementById('modal-cat-title').textContent = id ? 'Editar categoría' : 'Agregar categoría';
-
-  if (id) {
-    const cat = allCategories.find(c => c.id === id);
-    if (cat) document.getElementById('cat-name').value = cat.name ?? '';
-  }
-
-  openModal('modal-category');
-}
-
-async function saveCategory() {
-  const id   = document.getElementById('cat-id').value;
-  const name = document.getElementById('cat-name').value.trim();
-
-  if (!name) { showToast('Escribe un nombre para la categoría', 'error'); return; }
-
-  try {
-    const url    = id ? `${API}/api/categories/${id}` : `${API}/api/categories`;
-    const method = id ? 'PATCH' : 'POST';
-    const res    = await fetch(url, { method, headers: getHeaders(), body: JSON.stringify({ name }) });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.message || 'Error al guardar');
-    }
-
-    closeModal('modal-category');
-    showToast(id ? 'Categoría actualizada' : 'Categoría creada');
-    loadCategories();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-async function deleteCategory(id) {
-  try {
-    const res = await fetch(`${API}/api/categories/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Error al eliminar');
-    showToast('Categoría eliminada');
-    loadCategories();
-  } catch (err) {
-    showToast(err.message, 'error');
-  }
-}
-
-/* ══════════════════════════════════
-   USUARIOS (solo superadmin)
-══════════════════════════════════ */
-async function loadUsers() {
-  try {
-    const res  = await fetch(`${API}/api/user`, { headers: getHeaders() });
-    const data = await res.json();
-    allUsers = Array.isArray(data) ? data : (data.users ?? data.data ?? []);
-    renderUsers(allUsers);
-  } catch {
-    showToast('No se pudieron cargar los usuarios', 'error');
-  }
-}
-
-function renderUsers(users) {
-  const tbody = document.getElementById('users-tbody');
-  if (!users.length) {
-    tbody.innerHTML = `<tr class="empty-row"><td colspan="4">No hay usuarios registrados</td></tr>`;
+        <td colspan="10">No hay registros para mostrar.</td>
+      </tr>
+    `;
     return;
   }
 
-  const roleBadge = r => {
-    if (r === 'superadmin') return `<span class="badge badge-danger">${r}</span>`;
-    if (r === 'admin')      return `<span class="badge badge-accent">${r}</span>`;
-    return `<span class="badge badge-success">${r ?? 'user'}</span>`;
-  };
+  // Detectar si estamos mostrando clientes o propietarios.
+  const mostrarPersona = ["clientes", "propietarios"].includes(currentSection);
 
-  tbody.innerHTML = users.map(u => `
-    <tr>
-      <td>${esc(u.name ?? '—')}</td>
-      <td>${esc(u.email ?? '—')}</td>
-      <td>${roleBadge(u.role ?? u.roles)}</td>
-      <td>
-        <div class="actions-cell">
-          <button class="btn btn-sm" onclick="openUserModal(${u.id})">✏️ Editar</button>
-          <button class="btn btn-sm btn-danger" onclick="confirmDelete(() => deleteUser(${u.id}))">🗑</button>
-        </div>
-      </td>
-    </tr>`).join('');
-}
+  // Preparar las filas con los datos de la persona.
+  const filas = records.map(record => {
+    const fila = {};
 
-function filterUsers() {
-  const q = document.getElementById('search-users').value.toLowerCase();
-  renderUsers(allUsers.filter(u =>
-    u.name?.toLowerCase().includes(q) ||
-    u.email?.toLowerCase().includes(q)
-  ));
-}
+    if (mostrarPersona) {
+      const persona = record.persona || {};
 
-function openUserModal(id) {
-  const user = allUsers.find(u => u.id === id);
-  if (!user) return;
+      fila["Nombre"] = persona.nombres || "-";
+      fila["Apellido"] = persona.apellidos || "-";
+      fila["Razón social"] = persona.razon_social || "-";
+      fila["Documento"] = persona.nro_documento || "-";
+    }
 
-  document.getElementById('user-id-field').value       = id;
-  document.getElementById('user-name-field').value     = user.name  ?? '';
-  document.getElementById('user-email-field').value    = user.email ?? '';
-  document.getElementById('user-password-field').value = '';
-
-  openModal('modal-user');
-}
-
-async function saveUser() {
-  const id       = document.getElementById('user-id-field').value;
-  const name     = document.getElementById('user-name-field').value.trim();
-  const email    = document.getElementById('user-email-field').value.trim();
-  const password = document.getElementById('user-password-field').value;
-
-  if (!name || !email) { showToast('Nombre y email son obligatorios', 'error'); return; }
-
-  /* Si hay contraseña nueva → PUT (requiere los 3 campos)
-     Si no hay contraseña    → PATCH (solo name y email)    */
-  const hasPassword = password.length > 0;
-  const method = hasPassword ? 'PUT' : 'PATCH';
-  const body   = hasPassword
-    ? { name, email, password }
-    : { name, email };
-
-  try {
-    const res = await fetch(`${API}/api/user/${id}`, {
-      method,
-      headers: getHeaders(),
-      body: JSON.stringify(body),
+    // Agregar el resto de los campos del registro.
+    Object.entries(record).forEach(([key, value]) => {
+      if (key !== "persona" && (typeof value !== "object" || value === null)) {
+        fila[formatLabel(key)] = formatValue(value);
+      }
     });
 
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.message || 'Error al guardar');
+    return fila;
+  });
+
+  const keys = Object.keys(filas[0]);
+
+  tableHead.innerHTML = `
+    <tr>
+      ${keys.map(key => `<th>${escapeHTML(key)}</th>`).join("")}
+      <th>Acciones</th>
+    </tr>
+  `;
+
+  tableBody.innerHTML = filas.map((fila, index) => `
+    <tr>
+      ${keys.map(key => `
+        <td>${escapeHTML(fila[key])}</td>
+      `).join("")}
+      <td>${renderActions(records[index])}</td>
+    </tr>
+  `).join("");
+}
+
+function renderActions(record) {
+  const id = getRecordId(record);
+
+  if (!id) return "";
+
+  const puedeEditar =
+    currentRole !== "Empleado" &&
+    currentSection !== "permisos";
+
+  const puedeEliminar =
+    ["Superadmin", "Gerente"].includes(currentRole) &&
+    currentSection !== "permisos";
+
+  return `
+    ${puedeEditar
+      ? `<button type="button" onclick="editRecord('${id}')">Editar</button>`
+      : ""}
+    ${puedeEliminar
+      ? `<button type="button" onclick="deleteRecord('${id}')">Eliminar</button>`
+      : ""}
+  `;
+}
+
+function getRecordId(record) {
+  return (
+    record.id_inmueble ??
+    record.id_cliente ??
+    record.id_propietario ??
+    record.id_domicilio ??
+    record.id_alquiler ??
+    record.id_pago ??
+    record.id_usuario ??
+    record.id_rol ??
+    record.id
+  );
+}
+
+function formatLabel(value) {
+  return value
+    .replaceAll("_", " ")
+    .replace(/\b\w/g, letter => letter.toUpperCase());
+}
+
+function formatValue(value) {
+  if (value === null || value === undefined) return "-";
+  if (typeof value === "boolean") return value ? "Sí" : "No";
+  return String(value);
+}
+
+function escapeHTML(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;")
+    .replaceAll("'", "&#039;");
+}
+
+/* =========================================================
+   FORMULARIOS
+========================================================= */
+
+async function openAddModal() {
+  if (!createByRole[currentRole]?.includes(currentSection)) {
+    showToast("No tenés permiso para crear registros", "error");
+    return;
+  }
+
+  if (currentSection === "permisos") {
+    await openPermissionModal();
+    return;
+  }
+
+  editingId = null;
+
+  const title = document.getElementById("modal-title");
+  const form = document.getElementById("record-form");
+
+  if (title) {
+    title.textContent = `Agregar ${modules[currentSection].title}`;
+  }
+
+  if (form) form.reset();
+
+  await renderFormFields();
+
+  document.getElementById("modal-record")?.classList.add("active");
+}
+
+async function editRecord(id) {
+  try {
+    const record = currentRecords.find(item =>
+      String(getRecordId(item)) === String(id)
+    );
+
+    if (!record) return;
+
+    editingId = id;
+
+    const title = document.getElementById("modal-title");
+
+    if (title) {
+      title.textContent = `Editar ${modules[currentSection].title}`;
     }
 
-    closeModal('modal-user');
-    showToast('Usuario actualizado');
-    loadUsers();
-  } catch (err) {
-    showToast(err.message, 'error');
+    await renderFormFields(record);
+
+    document.getElementById("modal-record")?.classList.add("active");
+  } catch (error) {
+    showToast(error.message, "error");
   }
 }
 
-async function deleteUser(id) {
+async function renderFormFields(record = {}) {
+  const container = document.getElementById("record-fields");
+  if (!container) return;
+
+  container.innerHTML = "";
+
+  const fields = modules[currentSection].fields;
+
+  for (const field of fields) {
+    const wrapper = document.createElement("div");
+    wrapper.className = "field";
+
+    const label = document.createElement("label");
+    label.textContent = field.label;
+
+    let input;
+
+    if (field.type === "textarea") {
+      input = document.createElement("textarea");
+    } else if (field.type === "select") {
+      input = document.createElement("select");
+
+      if (field.options) {
+        input.innerHTML = `
+          <option value="">Seleccionar...</option>
+          ${field.options.map(option =>
+            `<option value="${escapeHTML(option)}">${escapeHTML(option)}</option>`
+          ).join("")}
+        `;
+      } else if (field.source) {
+        await loadSelectOptions(input, field);
+      }
+    } else {
+      input = document.createElement("input");
+      input.type = field.type || "text";
+    }
+
+    input.name = field.name;
+    input.id = `field-${field.name}`;
+    input.required = Boolean(field.required);
+
+    if (record[field.name] !== undefined && record[field.name] !== null) {
+      input.value = field.type === "date"
+        ? String(record[field.name]).slice(0, 10)
+        : record[field.name];
+    }
+
+    wrapper.appendChild(label);
+    wrapper.appendChild(input);
+    container.appendChild(wrapper);
+  }
+}
+
+async function loadSelectOptions(select, field) {
   try {
-    const res = await fetch(`${API}/api/user/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Error al eliminar');
-    showToast('Usuario eliminado');
-    loadUsers();
-  } catch (err) {
-    showToast(err.message, 'error');
+    const data = await apiRequest(modules[field.source].endpoint);
+    const records = extractRecords(data);
+
+    select.innerHTML = `<option value="">Seleccionar...</option>`;
+
+    records.forEach(record => {
+      const option = document.createElement("option");
+      option.value = record.id_propietario ?? record.id_rol ?? record.id;
+
+      if (field.sourceLabel === "persona") {
+        const persona = record.persona || {};
+        option.textContent =
+          `${persona.nombres || ""} ${persona.apellidos || ""}`.trim()
+          || persona.razon_social
+          || `Registro ${option.value}`;
+      } else {
+        option.textContent =
+          record.nombre_rol ||
+          record.nombre_usuario ||
+          `Registro ${option.value}`;
+      }
+
+      select.appendChild(option);
+    });
+  } catch (error) {
+    console.error("Error al cargar opciones:", error);
+    select.innerHTML = `<option value="">No se pudieron cargar las opciones</option>`;
   }
 }
 
-/* ══════════════════════════════════
-   UTILIDADES
-══════════════════════════════════ */
-function esc(str) {
-  if (!str) return '';
-  return String(str)
-    .replace(/&/g, '&amp;')
-    .replace(/</g, '&lt;')
-    .replace(/>/g, '&gt;')
-    .replace(/"/g, '&quot;');
+/* =========================================================
+   GUARDAR REGISTROS
+========================================================= */
+
+async function saveRecord(event) {
+  event.preventDefault();
+
+  if (currentSection === "permisos") {
+    await assignPermission();
+    return;
+  }
+
+  const form = document.getElementById("record-form");
+  const formData = new FormData(form);
+  const body = {};
+
+  for (const [key, value] of formData.entries()) {
+    if (value !== "") {
+      body[key] = value;
+    }
+  }
+
+  for (const field of modules[currentSection].fields) {
+    if (field.type === "number" && body[field.name] !== undefined) {
+      body[field.name] = Number(body[field.name]);
+    }
+  }
+
+  if (currentSection === "users" && editingId) {
+    delete body.password;
+    delete body.id_persona;
+  }
+
+  try {
+    const endpoint = modules[currentSection].endpoint;
+
+    if (editingId) {
+      await apiRequest(`${endpoint}/${editingId}`, {
+        method: "PATCH",
+        body: JSON.stringify(body)
+      });
+      showToast("Registro actualizado correctamente");
+    } else {
+      await apiRequest(endpoint, {
+        method: "POST",
+        body: JSON.stringify(body)
+      });
+      showToast("Registro creado correctamente");
+    }
+
+    closeModal();
+    await loadRecords();
+    await loadDashboard();
+  } catch (error) {
+    console.error("Error al guardar:", error);
+    showToast(error.message, "error");
+  }
 }
 
-/* Cerrar modales con Escape */
-document.addEventListener('keydown', e => {
-  if (e.key !== 'Escape') return;
-  ['modal-book', 'modal-category', 'modal-user', 'confirm-overlay'].forEach(id => {
-    document.getElementById(id)?.classList.remove('open');
+/* =========================================================
+   ELIMINAR REGISTROS
+========================================================= */
+
+async function deleteRecord(id) {
+  if (!confirm("¿Estás seguro de que querés eliminar este registro?")) {
+    return;
+  }
+
+  try {
+    await apiRequest(`${modules[currentSection].endpoint}/${id}`, {
+      method: "DELETE"
+    });
+
+    showToast("Registro eliminado correctamente");
+    await loadRecords();
+    await loadDashboard();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+/* =========================================================
+   PERMISOS
+========================================================= */
+
+async function openPermissionModal() {
+  const container = document.getElementById("record-fields");
+  const title = document.getElementById("modal-title");
+
+  if (!container) return;
+
+  if (title) title.textContent = "Asignar permiso a un rol";
+
+  try {
+    const rolesData = await apiRequest("roles");
+    const permisosData = await apiRequest("permisos");
+
+    const roles = extractRecords(rolesData);
+    const permisos = extractRecords(permisosData);
+
+    container.innerHTML = `
+      <div class="field">
+        <label for="permission-role">Rol</label>
+        <select id="permission-role" required>
+          <option value="">Seleccionar rol...</option>
+          ${roles.map(role => `
+            <option value="${role.id_rol}">
+              ${escapeHTML(role.nombre_rol)}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="permission-permission">Permiso</label>
+        <select id="permission-permission" required>
+          <option value="">Seleccionar permiso...</option>
+          ${permisos.map(permission => `
+            <option value="${permission.id_permiso}">
+              ${escapeHTML(permission.nombre_permiso || permission.codigo_permiso || permission.id_permiso)}
+            </option>
+          `).join("")}
+        </select>
+      </div>
+    `;
+
+    document.getElementById("modal-record")?.classList.add("active");
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+async function assignPermission() {
+  const roleId = document.getElementById("permission-role")?.value;
+  const permissionId = document.getElementById("permission-permission")?.value;
+
+  if (!roleId || !permissionId) {
+    showToast("Seleccioná un rol y un permiso", "error");
+    return;
+  }
+
+  try {
+    await apiRequest(`roles/${roleId}/permisos`, {
+      method: "POST",
+      body: JSON.stringify({
+        id_permiso: Number(permissionId)
+      })
+    });
+
+    showToast("Permiso asignado correctamente");
+    closeModal();
+    await loadPermissions();
+  } catch (error) {
+    showToast(error.message, "error");
+  }
+}
+
+async function loadPermissions() {
+  const container = document.getElementById("records-tbody");
+  const head = document.getElementById("records-thead");
+
+  if (!container || !head) return;
+
+  try {
+    const rolesData = await apiRequest("roles");
+    const roles = extractRecords(rolesData);
+
+    head.innerHTML = `
+      <tr>
+        <th>Rol</th>
+        <th>Permisos</th>
+      </tr>
+    `;
+
+    let rows = "";
+
+    for (const role of roles) {
+      const data = await apiRequest(`permisos/roles/${role.id_rol}/permisos`);
+      const permissions = extractRecords(data);
+
+      rows += `
+        <tr>
+          <td>${escapeHTML(role.nombre_rol)}</td>
+          <td>
+            ${permissions.map(permission =>
+              escapeHTML(permission.nombre_permiso || permission.codigo_permiso || "")
+            ).join(", ") || "Sin permisos"}
+          </td>
+        </tr>
+      `;
+    }
+
+    container.innerHTML = rows || `
+      <tr><td colspan="2">No hay permisos asignados.</td></tr>
+    `;
+  } catch (error) {
+    console.error("Error al cargar permisos:", error);
+    showToast(error.message, "error");
+  }
+}
+
+/* =========================================================
+   PANEL PRINCIPAL
+========================================================= */
+
+async function loadDashboard() {
+  const endpoints = [
+    { endpoint: "inmuebles", element: "stat-inmuebles" },
+    { endpoint: "clientes", element: "stat-clientes" },
+    { endpoint: "alquileres", element: "stat-alquileres" },
+    { endpoint: "pagos", element: "stat-pagos" }
+  ];
+
+  for (const item of endpoints) {
+    try {
+      const data = await apiRequest(item.endpoint);
+      const records = extractRecords(data);
+      const element = document.getElementById(item.element);
+
+      if (element) {
+        element.textContent = records.length;
+      }
+    } catch (error) {
+      console.error(`Error en ${item.endpoint}:`, error);
+    }
+  }
+}
+
+/* =========================================================
+   BUSCADOR
+========================================================= */
+
+document.getElementById("search-records")?.addEventListener("input", event => {
+  const search = event.target.value.toLowerCase();
+
+  const filtered = currentRecords.filter(record => {
+    const valores = [
+      ...Object.values(record).filter(value =>
+        typeof value !== "object" || value === null
+      )
+    ];
+
+    // Incluir también nombres y apellidos en la búsqueda.
+    if (record.persona) {
+      valores.push(
+        record.persona.nombres,
+        record.persona.apellidos,
+        record.persona.razon_social,
+        record.persona.nro_documento
+      );
+    }
+
+    return valores.some(value =>
+      String(value ?? "").toLowerCase().includes(search)
+    );
   });
+
+  renderRecords(filtered);
 });
+
+/* =========================================================
+   MODALES Y NOTIFICACIONES
+========================================================= */
+
+function closeModal() {
+  document.getElementById("modal-record")?.classList.remove("active");
+  editingId = null;
+}
+
+function showToast(message, type = "success") {
+  const toast = document.getElementById("toast");
+
+  if (!toast) {
+    alert(message);
+    return;
+  }
+
+  toast.textContent = message;
+  toast.className = `toast show ${type}`;
+
+  setTimeout(() => {
+    toast.className = "toast";
+  }, 3000);
+}
+
+/* =========================================================
+   CERRAR SESIÓN
+========================================================= */
+
+function logout() {
+  localStorage.removeItem("token");
+  localStorage.removeItem("user");
+  window.location.href = "login.html";
+}

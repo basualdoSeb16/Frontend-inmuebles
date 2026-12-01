@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Panel del empleado | Alquileres</title>
+
+  <!-- CSS: empleado.html está dentro de pages -->
+  <link rel="stylesheet" href="../css/empleado.css">
+</head>
+
+<body>
+
+  <!-- BARRA SUPERIOR -->
+  <header class="navbar">
+    <a class="brand" href="empleado.html">
+      <span class="brand-icon">⌂</span>
+
+      <span class="brand-text">
+        <strong>Alquileres</strong>
+        <small>Sistema de gestión inmobiliaria</small>
+      </span>
+    </a>
+
+    <div class="user-area">
+      <div class="user-avatar" id="user-avatar">E</div>
+
+      <div class="user-info">
+        <strong id="user-name">Empleado</strong>
+        <small id="user-role">Personal operativo</small>
+      </div>
+
+      <button class="btn-logout" onclick="logout()">
+        <span>↪</span>
+        Cerrar sesión
+      </button>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- BIENVENIDA -->
+    <section class="welcome">
+      <div class="welcome-content">
+        <span class="eyebrow">PANEL DE TRABAJO</span>
+
+        <h1>¡Bienvenido al sistema!</h1>
+
+        <p>
+          Administrá clientes, alquileres y pagos desde un solo lugar.
+        </p>
+
+        <div class="welcome-tag">
+          <span class="status-dot"></span>
+          Sesión de empleado activa
+        </div>
+      </div>
+
+      <div class="welcome-decoration">
+        <div class="decoration-circle circle-one"></div>
+        <div class="decoration-circle circle-two"></div>
+        <div class="decoration-icon">⌂</div>
+      </div>
+    </section>
+
+    <!-- RESUMEN -->
+    <section class="stats">
+
+      <article class="stat-card">
+        <div class="stat-icon blue">♙</div>
+        <div class="stat-info">
+          <span>Clientes registrados</span>
+          <strong id="stat-clientes">0</strong>
+          <small>Personas registradas</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon purple">⌂</div>
+        <div class="stat-info">
+          <span>Alquileres registrados</span>
+          <strong id="stat-alquileres">0</strong>
+          <small>Operaciones registradas</small>
+        </div>
+      </article>
+
+      <article class="stat-card">
+        <div class="stat-icon green">$</div>
+        <div class="stat-info">
+          <span>Pagos registrados</span>
+          <strong id="stat-pagos">0</strong>
+          <small>Pagos cargados</small>
+        </div>
+      </article>
+
+    </section>
+
+    <!-- ÁREA DE GESTIÓN -->
+    <section class="workspace">
+
+      <div class="section-heading">
+        <div>
+          <span class="eyebrow">GESTIÓN OPERATIVA</span>
+          <h2>Administrar registros</h2>
+          <p>
+            Seleccioná una sección para consultar o modificar información.
+          </p>
+        </div>
+
+        <div class="access-label">
+          <span class="access-dot"></span>
+          Acceso de empleado
+        </div>
+      </div>
+
+      <!-- PESTAÑAS -->
+      <nav class="tabs">
+
+        <button
+          class="tab active"
+          data-section="clientes"
+          onclick="showSection('clientes')"
+        >
+          <span class="tab-icon">♙</span>
+          Clientes
+        </button>
+
+        <button
+          class="tab"
+          data-section="alquileres"
+          onclick="showSection('alquileres')"
+        >
+          <span class="tab-icon">⌂</span>
+          Alquileres
+        </button>
+
+        <button
+          class="tab"
+          data-section="pagos"
+          onclick="showSection('pagos')"
+        >
+          <span class="tab-icon">$</span>
+          Pagos
+        </button>
+
+      </nav>
+
+      <!-- PANEL DE REGISTROS -->
+      <div class="records-panel">
+
+        <div class="records-header">
+          <div>
+            <h3 id="section-title">Clientes</h3>
+            <p id="section-description">
+              Listado de clientes registrados.
+            </p>
+          </div>
+
+          <button
+            class="btn-primary"
+            id="btn-create"
+            onclick="openCreateModal()"
+          >
+            <span>＋</span>
+            Nuevo cliente
+          </button>
+        </div>
+
+        <!-- BUSCADOR Y ACTUALIZACIÓN -->
+        <div class="filters">
+
+          <label class="search-box">
+            <span>⌕</span>
+
+            <input
+              type="search"
+              id="search-input"
+              placeholder="Buscar registros..."
+              oninput="renderRecords()"
+            >
+          </label>
+
+          <button
+            class="btn-secondary"
+            onclick="loadCurrentSection()"
+          >
+            <span>↻</span>
+            Actualizar
+          </button>
+
+        </div>
+
+        <!-- TABLA -->
+        <div class="table-container">
+          <table>
+            <thead id="records-thead"></thead>
+
+            <tbody id="records-tbody">
+              <tr>
+                <td class="empty-cell">
+                  Cargando información...
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="table-footer">
+          <span id="results-count">0 registros</span>
+          <span>Panel de gestión · Alquileres</span>
+        </div>
+
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- MODAL -->
+  <div class="modal-overlay" id="modal-record">
+
+    <div class="modal">
+
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">GESTIÓN DE REGISTROS</span>
+          <h2 id="modal-title">Nuevo registro</h2>
+          <p>Completá los datos solicitados.</p>
+        </div>
+
+        <button
+          class="btn-close"
+          onclick="closeModal()"
+          aria-label="Cerrar"
+        >
+          ×
+        </button>
+      </div>
+
+      <form id="record-form">
+
+        <div class="form-fields" id="record-fields"></div>
+
+        <div class="form-error" id="form-error"></div>
+
+        <div class="modal-actions">
+
+          <button
+            type="button"
+            class="btn-secondary"
+            onclick="closeModal()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="btn-primary"
+            id="btn-save"
+          >
+            Guardar registro
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+  <!-- NOTIFICACIONES -->
+  <div class="toast" id="toast">
+    <span class="toast-icon">✓</span>
+    <span id="toast-msg"></span>
+  </div>
+
+  <!-- JAVASCRIPT -->
+  <script src="../js/empleado.js"></script>
+
+</body>
+</html>
+

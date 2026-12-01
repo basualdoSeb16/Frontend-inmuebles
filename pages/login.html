@@ -1,87 +1,171 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Biblioteca Virtual — Iniciar sesión</title>
+
+  <title>Sistema de Alquileres | Acceso</title>
+
   <link rel="stylesheet" href="../css/auth.css" />
 </head>
+
 <body>
 
-  <!-- Panel izquierdo -->
+  <!-- PANEL IZQUIERDO -->
   <aside class="hero">
+
     <div class="logo">
-      <div class="logo-icon">📚</div>
-      Biblioteca Virtual
+      <div class="logo-icon">🏠</div>
+      <span>Sistema de Alquileres</span>
     </div>
 
     <div class="hero-content">
-      <p class="hero-eyebrow">Tu biblioteca digital</p>
-      <h1 class="hero-title">El arte de<br><span>perderse</span> en las páginas</h1>
-      <p class="hero-desc">
-        Explora novelas, ficción y literatura de todo el mundo.
-        Accede a tu catálogo personal desde cualquier dispositivo.
+
+      <p class="hero-eyebrow">
+        Plataforma de gestión inmobiliaria
       </p>
+
+      <h1 class="hero-title">
+        Todo lo que necesitás para
+        <span>gestionar tus alquileres.</span>
+      </h1>
+
+      <p class="hero-desc">
+        Administrá inmuebles, clientes, propietarios, contratos y pagos
+        desde un único lugar. Una herramienta diseñada para simplificar
+        y organizar la gestión inmobiliaria.
+      </p>
+
     </div>
 
     <div class="hero-stats">
+
       <div class="stat-item">
-        <div class="stat-num">+2400</div>
-        <div class="stat-label">Libros disponibles</div>
+        <div class="stat-num">Inmuebles</div>
+        <div class="stat-label">Gestión centralizada</div>
       </div>
+
       <div class="stat-divider"></div>
+
       <div class="stat-item">
-        <div class="stat-num">38</div>
-        <div class="stat-label">Categorías</div>
+        <div class="stat-num">Alquileres</div>
+        <div class="stat-label">Control de contratos</div>
       </div>
+
       <div class="stat-divider"></div>
+
       <div class="stat-item">
-        <div class="stat-num">100%</div>
-        <div class="stat-label">Accesible</div>
+        <div class="stat-num">Pagos</div>
+        <div class="stat-label">Seguimiento</div>
       </div>
+
     </div>
+
   </aside>
 
-  <!-- Panel derecho -->
-  <main class="auth-panel">
-    <h2 class="form-title">Bienvenido de vuelta</h2>
-    <p class="form-subtitle">Ingresa tus datos para continuar</p>
 
+  <!-- PANEL DERECHO -->
+  <main class="auth-panel">
+
+    <h2 class="form-title">
+      ¡Bienvenido!
+    </h2>
+
+    <p class="form-subtitle">
+      Ingresá con tus credenciales para acceder a la plataforma.
+    </p>
+
+
+    <!-- MENSAJE DE ERROR -->
     <div class="alert error" id="login-error">
       <span>⚠</span>
       <span id="login-error-msg"></span>
     </div>
+
+
+    <!-- MENSAJE DE ÉXITO -->
     <div class="alert success" id="login-success">
       <span>✓</span>
       <span>Sesión iniciada. Redirigiendo...</span>
     </div>
 
+
+    <!-- USUARIO -->
     <div class="field">
-      <label for="login-email">Correo electrónico</label>
+
+      <label for="login-email">
+        Usuario o correo electrónico
+      </label>
+
       <div class="input-wrap">
-        <span class="icon">✉</span>
-        <input type="email" id="login-email" placeholder="tu@email.com" autocomplete="email" />
+
+        <span class="icon">👤</span>
+
+        <input
+          type="text"
+          id="login-email"
+          placeholder="Ingresá tu usuario o correo"
+          autocomplete="username"
+        />
+
       </div>
+
     </div>
 
+
+    <!-- CONTRASEÑA -->
     <div class="field">
-      <label for="login-password">Contraseña</label>
+
+      <label for="login-password">
+        Contraseña
+      </label>
+
       <div class="input-wrap">
+
         <span class="icon">🔒</span>
-        <input type="password" id="login-password" placeholder="••••••••" autocomplete="current-password" />
-        <button class="toggle-pass" type="button" id="toggle-pass" aria-label="Ver contraseña">👁</button>
+
+        <input
+          type="password"
+          id="login-password"
+          placeholder="Ingresá tu contraseña"
+          autocomplete="current-password"
+        />
+
+        <button
+          class="toggle-pass"
+          type="button"
+          id="toggle-pass"
+          aria-label="Ver contraseña"
+        >
+          👁
+        </button>
+
       </div>
+
     </div>
 
-    <button class="btn-submit" id="btn-login">
+
+    <!-- BOTÓN DE INGRESO -->
+    <button
+      class="btn-submit"
+      id="btn-login"
+      type="button"
+    >
+
       <div class="spinner" id="login-spinner"></div>
-      <span id="login-btn-text">Iniciar sesión</span>
+
+      <span id="login-btn-text">
+        Ingresar al sistema
+      </span>
+
     </button>
 
-    <div class="divider"><span>o</span></div>
-    <p class="switch-link">¿No tienes cuenta? <a href="register.html">Regístrate aquí</a></p>
   </main>
 
+
+  <!-- JAVASCRIPT -->
   <script src="../js/login.js"></script>
+
 </body>
 </html>
