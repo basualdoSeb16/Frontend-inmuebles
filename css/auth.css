@@ -1,4 +1,3 @@
-
 /* =========================================================
    SISTEMA WEB DE GESTIÓN DE ALQUILERES
    Nuevo diseño de Login
@@ -483,3 +482,57 @@ body {
     font-size: 1.8rem;
   }
 }
+
+
+/* =========================================================
+   RECUPERACIÓN DE CONTRASEÑA
+   Estilos adicionales: no modifican el diseño del login
+========================================================= */
+
+.forgot-password {
+  width: 100%;
+  max-width: 430px;
+  display: flex;
+  justify-content: flex-end;
+  margin-top: -10px;
+  margin-bottom: 18px;
+}
+
+.forgot-password button,
+.back-to-login button {
+  border: none;
+  background: transparent;
+  color: var(--primary-light);
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.forgot-password button:hover,
+.back-to-login button:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.back-to-login {
+  width: 100%;
+  max-width: 430px;
+  margin-top: 24px;
+  text-align: center;
+}
+
+#recovery-section {
+  width: 100%;
+  max-width: 430px;
+}
+
+#recovery-section[hidden] {
+  display: none;
+}
+
+#login-section[hidden] {
+  display: none;
+}
+

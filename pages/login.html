@@ -21,7 +21,6 @@
     </div>
 
     <div class="hero-content">
-
       <p class="hero-eyebrow">
         Plataforma de gestión inmobiliaria
       </p>
@@ -36,11 +35,9 @@
         desde un único lugar. Una herramienta diseñada para simplificar
         y organizar la gestión inmobiliaria.
       </p>
-
     </div>
 
     <div class="hero-stats">
-
       <div class="stat-item">
         <div class="stat-num">Inmuebles</div>
         <div class="stat-label">Gestión centralizada</div>
@@ -59,110 +56,170 @@
         <div class="stat-num">Pagos</div>
         <div class="stat-label">Seguimiento</div>
       </div>
-
     </div>
 
   </aside>
 
-
   <!-- PANEL DERECHO -->
   <main class="auth-panel">
 
-    <h2 class="form-title">
-      ¡Bienvenido!
-    </h2>
+    <!-- FORMULARIO DE LOGIN -->
+    <section id="login-section">
 
-    <p class="form-subtitle">
-      Ingresá con tus credenciales para acceder a la plataforma.
-    </p>
+      <h2 class="form-title">
+        ¡Bienvenido!
+      </h2>
 
+      <p class="form-subtitle">
+        Ingresá con tus credenciales para acceder a la plataforma.
+      </p>
 
-    <!-- MENSAJE DE ERROR -->
-    <div class="alert error" id="login-error">
-      <span>⚠</span>
-      <span id="login-error-msg"></span>
-    </div>
-
-
-    <!-- MENSAJE DE ÉXITO -->
-    <div class="alert success" id="login-success">
-      <span>✓</span>
-      <span>Sesión iniciada. Redirigiendo...</span>
-    </div>
-
-
-    <!-- USUARIO -->
-    <div class="field">
-
-      <label for="login-email">
-        Usuario o correo electrónico
-      </label>
-
-      <div class="input-wrap">
-
-        <span class="icon">👤</span>
-
-        <input
-          type="text"
-          id="login-email"
-          placeholder="Ingresá tu usuario o correo"
-          autocomplete="username"
-        />
-
+      <!-- MENSAJE DE ERROR -->
+      <div class="alert error" id="login-error">
+        <span>⚠</span>
+        <span id="login-error-msg"></span>
       </div>
 
-    </div>
+      <!-- MENSAJE DE ÉXITO -->
+      <div class="alert success" id="login-success">
+        <span>✓</span>
+        <span id="login-success-msg">Sesión iniciada. Redirigiendo...</span>
+      </div>
 
+      <!-- USUARIO -->
+      <div class="field">
+        <label for="login-email">
+          Usuario o correo electrónico
+        </label>
 
-    <!-- CONTRASEÑA -->
-    <div class="field">
+        <div class="input-wrap">
+          <span class="icon">👤</span>
 
-      <label for="login-password">
-        Contraseña
-      </label>
+          <input
+            type="text"
+            id="login-email"
+            placeholder="Ingresá tu usuario o correo"
+            autocomplete="username"
+          />
+        </div>
+      </div>
 
-      <div class="input-wrap">
+      <!-- CONTRASEÑA -->
+      <div class="field">
+        <label for="login-password">
+          Contraseña
+        </label>
 
-        <span class="icon">🔒</span>
+        <div class="input-wrap">
+          <span class="icon">🔒</span>
 
-        <input
-          type="password"
-          id="login-password"
-          placeholder="Ingresá tu contraseña"
-          autocomplete="current-password"
-        />
+          <input
+            type="password"
+            id="login-password"
+            placeholder="Ingresá tu contraseña"
+            autocomplete="current-password"
+          />
+
+          <button
+            class="toggle-pass"
+            type="button"
+            id="toggle-pass"
+            aria-label="Ver contraseña"
+          >
+            👁
+          </button>
+        </div>
+      </div>
+
+      <!-- RECUPERAR CONTRASEÑA -->
+      <div class="forgot-password">
+        <button type="button" id="show-recovery">
+          ¿Olvidaste tu contraseña?
+        </button>
+      </div>
+
+      <!-- BOTÓN DE INGRESO -->
+      <button
+        class="btn-submit"
+        id="btn-login"
+        type="button"
+      >
+        <div class="spinner" id="login-spinner"></div>
+
+        <span id="login-btn-text">
+          Ingresar al sistema
+        </span>
+      </button>
+
+    </section>
+
+    <!-- FORMULARIO DE RECUPERACIÓN -->
+    <section id="recovery-section" hidden>
+
+      <h2 class="form-title">
+        Recuperar contraseña
+      </h2>
+
+      <p class="form-subtitle">
+        Ingresá el correo electrónico asociado a tu cuenta.
+        Te enviaremos un enlace para restablecer tu contraseña.
+      </p>
+
+      <!-- MENSAJE DE ERROR -->
+      <div class="alert error" id="recovery-error">
+        <span>⚠</span>
+        <span id="recovery-error-msg"></span>
+      </div>
+
+      <!-- MENSAJE DE ÉXITO -->
+      <div class="alert success" id="recovery-success">
+        <span>✓</span>
+        <span id="recovery-success-msg"></span>
+      </div>
+
+      <form id="recovery-form">
+
+        <div class="field">
+          <label for="recovery-email">
+            Correo electrónico
+          </label>
+
+          <div class="input-wrap">
+            <span class="icon">✉</span>
+
+            <input
+              type="email"
+              id="recovery-email"
+              placeholder="Ingresá tu correo electrónico"
+              autocomplete="email"
+              required
+            />
+          </div>
+        </div>
 
         <button
-          class="toggle-pass"
-          type="button"
-          id="toggle-pass"
-          aria-label="Ver contraseña"
+          class="btn-submit"
+          id="btn-recovery"
+          type="submit"
         >
-          👁
+          <div class="spinner" id="recovery-spinner"></div>
+
+          <span id="recovery-btn-text">
+            Enviar enlace de recuperación
+          </span>
         </button>
 
+      </form>
+
+      <div class="back-to-login">
+        <button type="button" id="back-to-login">
+          ← Volver al inicio de sesión
+        </button>
       </div>
 
-    </div>
-
-
-    <!-- BOTÓN DE INGRESO -->
-    <button
-      class="btn-submit"
-      id="btn-login"
-      type="button"
-    >
-
-      <div class="spinner" id="login-spinner"></div>
-
-      <span id="login-btn-text">
-        Ingresar al sistema
-      </span>
-
-    </button>
+    </section>
 
   </main>
-
 
   <!-- JAVASCRIPT -->
   <script src="../js/login.js"></script>
