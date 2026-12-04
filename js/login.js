@@ -24,7 +24,7 @@ function showAlert(id, type, message) {
 }
 
 /* =====================================================
-   ESTADO DE CARGA
+   ESTADO DE CARGA DEL LOGIN
 ===================================================== */
 
 function setLoading(loading) {
@@ -40,9 +40,67 @@ function setLoading(loading) {
 
   if (text) {
     text.style.opacity = loading ? "0.6" : "1";
-    text.textContent = loading ? "Ingresando..." : "Iniciar sesión";
+    text.textContent = loading ? "Ingresando..." : "Ingresar al sistema";
   }
 }
+
+/* =====================================================
+   ESTADO DE CARGA DE RECUPERACIÓN
+===================================================== */
+
+function setRecoveryLoading(loading) {
+  const btn = document.getElementById("btn-recovery");
+  const spinner = document.getElementById("recovery-spinner");
+  const text = document.getElementById("recovery-btn-text");
+
+  if (btn) btn.disabled = loading;
+
+  if (spinner) {
+    spinner.style.display = loading ? "block" : "none";
+  }
+
+  if (text) {
+    text.style.opacity = loading ? "0.6" : "1";
+    text.textContent = loading
+      ? "Enviando..."
+      : "Enviar enlace de recuperación";
+  }
+}
+
+/* =====================================================
+   CAMBIAR ENTRE LOGIN Y RECUPERACIÓN
+===================================================== */
+
+const loginSection = document.getElementById("login-section");
+const recoverySection = document.getElementById("recovery-section");
+
+function mostrarRecuperacion() {
+  loginSection.hidden = true;
+  recoverySection.hidden = false;
+
+  document.querySelectorAll(".alert").forEach((alert) => {
+    alert.classList.remove("show");
+  });
+
+  document.getElementById("recovery-email").focus();
+}
+
+function mostrarLogin() {
+  recoverySection.hidden = true;
+  loginSection.hidden = false;
+
+  document.querySelectorAll(".alert").forEach((alert) => {
+    alert.classList.remove("show");
+  });
+}
+
+document
+  .getElementById("show-recovery")
+  ?.addEventListener("click", mostrarRecuperacion);
+
+document
+  .getElementById("back-to-login")
+  ?.addEventListener("click", mostrarLogin);
 
 /* =====================================================
    MOSTRAR U OCULTAR CONTRASEÑA
@@ -70,7 +128,8 @@ if (togglePass) {
 function obtenerRoles(usuario) {
   if (Array.isArray(usuario.roles)) {
     return usuario.roles.map((rol) =>
-      String(rol).normalize("NFD")
+      String(rol)
+        .normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
         .toUpperCase()
         .trim()
@@ -91,19 +150,16 @@ function obtenerRoles(usuario) {
 function redirigirSegunRol(usuario) {
   const roles = obtenerRoles(usuario);
 
-  // EMPLEADO
   if (roles.includes("EMPLEADO")) {
     window.location.href = "empleado.html";
     return;
   }
 
-  // GERENTE
   if (roles.includes("GERENTE")) {
     window.location.href = "gerente.html";
     return;
   }
 
-  // ADMINISTRADOR / SUPERADMIN
   if (
     roles.includes("SUPERADMIN") ||
     roles.includes("ADMINISTRADOR")
@@ -112,7 +168,6 @@ function redirigirSegunRol(usuario) {
     return;
   }
 
-  // Si no tiene un rol reconocido
   showAlert(
     "login-error",
     "error",
@@ -188,7 +243,6 @@ async function handleLogin() {
       throw new Error("El usuario no tiene un rol reconocido.");
     }
 
-    // Guardar sesión.
     localStorage.setItem("token", data.token);
     localStorage.setItem("user", JSON.stringify(data.usuario));
 
@@ -198,7 +252,6 @@ async function handleLogin() {
       "Inicio de sesión correcto. Redirigiendo..."
     );
 
-    // Redirigir según el rol.
     setTimeout(() => {
       redirigirSegunRol(data.usuario);
     }, 800);
@@ -212,6 +265,70 @@ async function handleLogin() {
 }
 
 /* =====================================================
+   SOLICITAR RECUPERACIÓN DE CONTRASEÑA
+===================================================== */
+
+async function handleRecovery(event) {
+  event.preventDefault();
+
+  const email = document
+    .getElementById("recovery-email")
+    .value.trim();
+
+  if (!email) {
+    showAlert(
+      "recovery-error",
+      "error",
+      "Ingresá tu correo electrónico."
+    );
+    return;
+  }
+
+  setRecoveryLoading(true);
+
+  try {
+    const res = await fetch(`${API}/api/auth/forgot-password`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({ email })
+    });
+
+    const data = await res.json();
+
+    if (!res.ok) {
+      throw new Error(
+        data.message ||
+        data.mensaje ||
+        data.error ||
+        "No se pudo procesar la solicitud."
+      );
+    }
+
+    showAlert(
+      "recovery-success",
+      "success",
+      data.mensaje ||
+      data.message ||
+      "Si el correo está registrado, recibirás un enlace para recuperar tu contraseña."
+    );
+
+    document.getElementById("recovery-form").reset();
+
+  } catch (error) {
+    showAlert(
+      "recovery-error",
+      "error",
+      error.message
+    );
+
+  } finally {
+    setRecoveryLoading(false);
+  }
+}
+
+/* =====================================================
    EVENTOS
 ===================================================== */
 
@@ -221,14 +338,18 @@ if (loginButton) {
   loginButton.addEventListener("click", handleLogin);
 }
 
+document
+  .getElementById("recovery-form")
+  ?.addEventListener("submit", handleRecovery);
+
 document.addEventListener("keydown", (event) => {
-  if (
-    event.key === "Enter" &&
-    document.getElementById("login-email") &&
-    document.getElementById("login-password")
-  ) {
-    handleLogin();
+  if (event.key !== "Enter") return;
+
+  if (!recoverySection.hidden) {
+    return;
   }
+
+  handleLogin();
 });
 
 /* =====================================================
