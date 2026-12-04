@@ -19,34 +19,52 @@
 
     <div class="sidebar-section">Principal</div>
 
-    <button class="nav-item active" data-section="inmuebles"
+    <button
+      type="button"
+      class="nav-item active"
+      data-section="inmuebles"
       onclick="showSection('inmuebles', this)">
       <span class="nav-icon">🏠</span> Inmuebles
     </button>
 
     <div class="sidebar-section">Gestión</div>
 
-    <button class="nav-item" data-section="clientes"
+    <button
+      type="button"
+      class="nav-item"
+      data-section="clientes"
       onclick="showSection('clientes', this)">
       <span class="nav-icon">👥</span> Clientes
     </button>
 
-    <button class="nav-item" data-section="propietarios"
+    <button
+      type="button"
+      class="nav-item"
+      data-section="propietarios"
       onclick="showSection('propietarios', this)">
       <span class="nav-icon">👤</span> Propietarios
     </button>
 
-    <button class="nav-item" data-section="domicilios"
+    <button
+      type="button"
+      class="nav-item"
+      data-section="domicilios"
       onclick="showSection('domicilios', this)">
       <span class="nav-icon">📍</span> Domicilios
     </button>
 
-    <button class="nav-item" data-section="alquileres"
+    <button
+      type="button"
+      class="nav-item"
+      data-section="alquileres"
       onclick="showSection('alquileres', this)">
       <span class="nav-icon">📄</span> Alquileres
     </button>
 
-    <button class="nav-item" data-section="pagos"
+    <button
+      type="button"
+      class="nav-item"
+      data-section="pagos"
       onclick="showSection('pagos', this)">
       <span class="nav-icon">💳</span> Pagos
     </button>
@@ -55,17 +73,29 @@
       Seguridad
     </div>
 
-    <button class="nav-item" id="nav-users" data-section="users"
+    <button
+      type="button"
+      class="nav-item"
+      id="nav-users"
+      data-section="users"
       onclick="showSection('users', this)">
       <span class="nav-icon">👥</span> Usuarios
     </button>
 
-    <button class="nav-item" id="nav-roles" data-section="roles"
+    <button
+      type="button"
+      class="nav-item"
+      id="nav-roles"
+      data-section="roles"
       onclick="showSection('roles', this)">
       <span class="nav-icon">🛡️</span> Roles
     </button>
 
-    <button class="nav-item" id="nav-permisos" data-section="permisos"
+    <button
+      type="button"
+      class="nav-item"
+      id="nav-permisos"
+      data-section="permisos"
       onclick="showSection('permisos', this)">
       <span class="nav-icon">🔑</span> Permisos
     </button>
@@ -82,7 +112,10 @@
         </div>
       </div>
 
-      <button class="btn-logout" onclick="logout()">
+      <button
+        type="button"
+        class="btn-logout"
+        onclick="logout()">
         🚪 Cerrar sesión
       </button>
 
@@ -100,14 +133,16 @@
       </div>
 
       <div class="topbar-actions">
+
+        <!-- El evento click se configura desde admin.js -->
         <button
+          type="button"
           class="btn btn-primary"
-          id="btn-add"
-          onclick="openAddModal()">
+          id="btn-add">
           + Agregar
         </button>
-      </div>
 
+      </div>
     </header>
 
     <div class="content">
@@ -161,6 +196,7 @@
           <div class="table-wrap">
 
             <table>
+
               <thead id="records-thead"></thead>
 
               <tbody id="records-tbody">
@@ -168,6 +204,7 @@
                   <td>Cargando registros...</td>
                 </tr>
               </tbody>
+
             </table>
 
           </div>
@@ -215,7 +252,9 @@
               Cancelar
             </button>
 
-            <button type="submit" class="btn btn-primary">
+            <button
+              type="submit"
+              class="btn btn-primary">
               Guardar
             </button>
 
@@ -244,11 +283,17 @@
 
       <div class="confirm-actions">
 
-        <button class="btn" onclick="closeConfirm()">
+        <button
+          type="button"
+          class="btn"
+          onclick="closeConfirm()">
           Cancelar
         </button>
 
-        <button class="btn btn-danger" id="confirm-ok">
+        <button
+          type="button"
+          class="btn btn-danger"
+          id="confirm-ok">
           Confirmar
         </button>
 
@@ -263,6 +308,7 @@
     <span id="toast-msg"></span>
   </div>
 
+  <!-- JAVASCRIPT -->
   <script src="../js/admin.js"></script>
 
 </body>

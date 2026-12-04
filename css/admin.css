@@ -1,7 +1,7 @@
 
 /* =========================================================
    SISTEMA DE GESTION DE ALQUILERES
-   Diseño moderno y adaptable
+   Diseño moderno y adaptable - SUPERADMIN
 ========================================================= */
 
 :root {
@@ -21,7 +21,10 @@
   --sidebar-width: 260px;
 }
 
-/* RESET GENERAL */
+/* =========================================================
+   RESET GENERAL
+========================================================= */
+
 * {
   margin: 0;
   padding: 0;
@@ -139,7 +142,10 @@ button {
   font-size: 17px;
 }
 
-/* USUARIO */
+/* =========================================================
+   INFORMACIÓN DEL USUARIO
+========================================================= */
+
 .sidebar-footer {
   margin-top: auto;
   padding-top: 20px;
@@ -214,7 +220,6 @@ button {
   background: var(--background);
 }
 
-/* BARRA SUPERIOR */
 .topbar {
   min-height: 76px;
   display: flex;
@@ -241,7 +246,6 @@ button {
   gap: 12px;
 }
 
-/* CONTENIDO */
 .content {
   padding: 28px 30px;
   max-width: 1600px;
@@ -249,7 +253,7 @@ button {
 }
 
 /* =========================================================
-   BOTONES
+   BOTONES GENERALES
 ========================================================= */
 
 .btn {
@@ -287,8 +291,12 @@ button {
   color: #ffffff;
 }
 
+.btn-danger:hover {
+  background: #b91c1c;
+}
+
 /* =========================================================
-   ESTADISTICAS
+   ESTADÍSTICAS
 ========================================================= */
 
 .stats-grid {
@@ -445,7 +453,10 @@ tbody tr:hover {
   text-align: center;
 }
 
-/* ACCIONES DE TABLA */
+/* =========================================================
+   ACCIONES DE TABLA
+========================================================= */
+
 .actions-cell {
   display: flex;
   align-items: center;
@@ -453,8 +464,38 @@ tbody tr:hover {
   flex-wrap: wrap;
 }
 
-.actions-cell button {
+/* Botón Editar generado por admin.js */
+.btn-edit {
+  padding: 7px 11px;
+  border: 1px solid #bfdbfe;
   border-radius: 7px;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 650;
+  transition: .2s;
+}
+
+.btn-edit:hover {
+  background: #dbeafe;
+  border-color: #60a5fa;
+}
+
+/* Botón Eliminar generado por admin.js */
+.btn-delete {
+  padding: 7px 11px;
+  border: 1px solid #fecaca;
+  border-radius: 7px;
+  background: #fef2f2;
+  color: #b91c1c;
+  font-size: 12px;
+  font-weight: 650;
+  transition: .2s;
+}
+
+.btn-delete:hover {
+  background: #fee2e2;
+  border-color: #f87171;
 }
 
 /* =========================================================
@@ -534,7 +575,10 @@ tbody tr:hover {
   border-top: 1px solid var(--border);
 }
 
-/* CAMPOS DEL FORMULARIO */
+/* =========================================================
+   CAMPOS DEL FORMULARIO
+========================================================= */
+
 #record-fields {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -549,7 +593,8 @@ tbody tr:hover {
   min-width: 0;
 }
 
-#record-fields .field.full-width {
+/* Coincide con wrapper.className = field.full */
+#record-fields .field.full {
   grid-column: 1 / -1;
 }
 
@@ -587,13 +632,14 @@ tbody tr:hover {
 }
 
 .field input:disabled,
-.field select:disabled {
+.field select:disabled,
+.field textarea:disabled {
   opacity: .6;
   cursor: not-allowed;
 }
 
 /* =========================================================
-   CONFIRMACION
+   CONFIRMACIÓN
 ========================================================= */
 
 .confirm-box {
@@ -652,7 +698,36 @@ tbody tr:hover {
   z-index: 300;
 }
 
-/* ELEMENTOS OCULTOS POR PERMISOS */
+/* El JavaScript agrega la clase show */
+.toast.show {
+  display: flex;
+  animation: toastAppear .25s ease;
+}
+
+.toast.error {
+  border-left-color: var(--danger);
+}
+
+.toast.success {
+  border-left-color: var(--success);
+}
+
+@keyframes toastAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* =========================================================
+   ELEMENTOS OCULTOS POR PERMISOS
+========================================================= */
+
 .nav-item[style*="display: none"],
 .sidebar-section[style*="display: none"] {
   display: none !important;
@@ -665,6 +740,10 @@ tbody tr:hover {
 @media (max-width: 1100px) {
   .stats-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .content {
+    padding: 22px;
   }
 }
 
@@ -714,7 +793,7 @@ tbody tr:hover {
     grid-template-columns: 1fr;
   }
 
-  #record-fields .field.full-width {
+  #record-fields .field.full {
     grid-column: auto;
   }
 
@@ -725,5 +804,30 @@ tbody tr:hover {
   .modal-footer {
     flex-wrap: wrap;
   }
+
+  .confirm-actions {
+    flex-wrap: wrap;
+  }
+
+  .toast {
+    left: 15px;
+    right: 15px;
+    bottom: 15px;
+    max-width: none;
+  }
 }
 
+@media (max-width: 420px) {
+  .topbar-title {
+    font-size: 18px;
+  }
+
+  .btn {
+    padding: 9px 12px;
+  }
+
+  .modal {
+    width: 100%;
+    padding: 15px;
+  }
+}
